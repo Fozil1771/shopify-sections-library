@@ -1,0 +1,635 @@
+
+<style>
+/*  It might need some design adjustments based on the website  */
+.slider-container {
+    max-width: 1200px;
+    width: 100%;
+    position: relative;
+}
+
+.slider-wrapper {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 20px 0;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.slider-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+.video-item {
+    width: 110px;
+    position: relative;
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.video-item svg {
+  display: block;
+}
+
+.video-media {
+    position: relative;
+}
+
+.video-thumbnail {
+  opacity: 0.5;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.video-caption {
+    color: #000;
+    padding-top: 2px;
+    font-family: "Work Sans";
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.video-duration {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#PageContainer.video-fullscreen {
+    position: fixed;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    z-index: 1000;
+    left: 0;
+}
+
+/* Full Screen Lightbox Styles */
+.lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: none;
+    z-index: 1000;
+}
+
+.lightbox.active {
+  margin: 0;
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.lightbox-sidebar {
+    width: 80px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 20px 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-main {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+
+.lightbox-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sidebar-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    opacity: 0.6;
+    position: relative;
+}
+
+.sidebar-thumb.active {
+    border-color: #0074B8;
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.sidebar-thumb:hover {
+    opacity: 0.8;
+    transform: scale(1.05);
+}
+
+.sidebar-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sidebar-thumb .duration {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-size: 8px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+.nav-arrows {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+.nav-arrows:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.prev-btn {
+    left: 20px;
+}
+
+.next-btn {
+    right: 20px;
+}
+
+.volume-btn, .share-btn {
+    position: absolute;
+    top: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.volume-btn {
+    right: 80px;
+}
+
+.share-btn {
+    right: 140px;
+}
+
+.volume-btn:hover, .share-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.title {
+    text-align: center;
+    color: white;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.video-info {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    color: white;
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+}
+
+.video-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.video-duration-info {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    
+    .lightbox-sidebar {
+        width: 70px;
+        padding: 15px 5px;
+        gap: 10px;
+    }
+    
+    .sidebar-thumb {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .nav-arrows {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .close-btn, .volume-btn, .share-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+    }
+    
+    .volume-btn {
+        right: 65px;
+    }
+    
+    .share-btn {
+        right: 110px;
+    }
+}
+
+@media (max-width: 480px) {
+    .lightbox-sidebar {
+        width: 60px;
+    }
+    
+    .sidebar-thumb {
+        width: 40px;
+        height: 40px;
+    }
+}
+</style>
+
+<script>
+// This is intended to place where liquid is not supported
+// You need to fill videos section with proper content based on your needs 
+// It might need some adjustments based on the website 
+() => {
+	console.log("ugc section");
+
+	const playButton = `<svg>...</svg>`;
+	const reviewStars = `<svg>...</svg>`;
+
+	// Video data array
+	const videos = [
+		{
+			src: "https://cdn.shopify.com/videos/c/o/v/adcca04ffd994690ad3f59503f633a73.mp4",
+			thumbnail: "https://cdn.shopify.com/s/files/1/0814/1743/7471/files/88e964cfd1d0cbdf2229e1981e99f2b5dd446399.png?v=1755609946",
+			title: "",
+			duration: "",
+			caption: "Benefits of hydrogen"
+		},
+		{
+			src: "https://cdn.shopify.com/videos/c/o/v/94ca0091ea5e4f62b932ae0717503c94.mp4",
+			thumbnail: "https://cdn.shopify.com/s/files/1/0814/1743/7471/files/e00e4629008ae5fa382d30a5cd83dba24ecfd2bf.png?v=1755609946",
+			title: "",
+			duration: "",
+			caption: "Dream body"
+		},
+		{
+			src: "https://cdn.shopify.com/videos/c/o/v/949ed5476b764cc1993bbd74dc8e017f.mp4",
+			thumbnail: "https://cdn.shopify.com/s/files/1/0814/1743/7471/files/b7129e0408f3b9286b2c9d1f22c99e710e1ac3cb.png?v=1755609946",
+			title: "",
+			duration: "",
+			caption: "Energy drink for my body"
+		},
+		{
+			src: "https://cdn.shopify.com/videos/c/o/v/7c2e067bf77746e48a46f901fd5a9d86.mp4",
+			thumbnail: "https://cdn.shopify.com/s/files/1/0814/1743/7471/files/ffb01d621daabd50db31811be230ee34aa92cee7.png?v=1755609946",
+			title: "",
+			duration: "",
+			caption: "Athletic choice"
+		},
+		{
+			src: "https://cdn.shopify.com/videos/c/o/v/65667f8e8b014673a8790b39387a55e5.mp4",
+			thumbnail: "https://cdn.shopify.com/s/files/1/0814/1743/7471/files/2b1748732cf4cdee9dc125b6a8dca40dcaf327a2.png?v=1755609946",
+			title: "",
+			duration: "",
+			caption: "Workout hacks"
+		}
+	];
+
+	// Generate video items HTML dynamically
+	const generateVideoItems = () => {
+		return videos.map((video, index) => `
+			<div class="video-item" data-video="${index}">
+				<div class="video-media">
+					<img src="${video.thumbnail}" alt="Video ${index + 1}" class="video-thumbnail">
+					<div class="play-button">
+						${playButton}
+					</div>
+				</div>
+				${reviewStars}
+				<div class="video-caption">${video.caption}</div>
+			</div>
+		`).join('');
+	};
+
+	const template = `
+	<div class="slider-container"> 
+		<div class="slider-wrapper" id="ugc-slider">
+			${generateVideoItems()}
+		</div>
+	</div>
+
+	<!-- Full Screen Lightbox -->
+	<div class="lightbox" id="lightbox">
+		<div class="lightbox-sidebar" id="sidebar">
+		<!-- Thumbnails will be generated here -->
+		</div>
+
+		<div class="lightbox-main">
+		<button class="close-btn" id="closeBtn">&times;</button>
+
+		<video class="lightbox-video" id="lightboxVideo" controls>
+			<source src="" type="video/mp4">
+			Your browser does not support the video tag.
+		</video>
+
+		<button class="nav-arrows prev-btn" id="prevBtn">&#8249;</button>
+		<button class="nav-arrows next-btn" id="nextBtn">&#8250;</button>
+
+		<div class="video-info" id="videoInfo">
+			<div class="video-title" id="videoTitle"></div>
+			<div class="video-duration-info" id="videoDurationInfo"></div>
+		</div>
+	</div>
+</div>`;
+
+	container.insertAdjacentHTML("afterend", template);
+
+	let currentVideoIndex = 0;
+	let isMuted = false;
+
+	// DOM elements
+	const lightbox = document.getElementById("lightbox");
+	const lightboxVideo = document.getElementById("lightboxVideo");
+	const closeBtn = document.getElementById("closeBtn");
+	const prevBtn = document.getElementById("prevBtn");
+	const nextBtn = document.getElementById("nextBtn");
+	const sidebar = document.getElementById("sidebar");
+	const videoInfo = document.getElementById("videoInfo");
+	const videoTitle = document.getElementById("videoTitle");
+	const videoDurationInfo = document.getElementById("videoDurationInfo");
+	const videoItems = document.querySelectorAll(".video-item");
+
+	// Initialize
+	function init() {
+		createSidebarThumbnails();
+		addEventListeners();
+	}
+
+	// Create sidebar thumbnails
+	function createSidebarThumbnails() {
+		sidebar.innerHTML = "";
+		videos.forEach((video, index) => {
+			const thumb = document.createElement("div");
+			thumb.className = "sidebar-thumb";
+			thumb.innerHTML = `<img src="${video.thumbnail}" alt="${video.title}">`;
+			thumb.addEventListener("click", () => openVideo(index));
+			sidebar.appendChild(thumb);
+		});
+	}
+
+	// Add event listeners
+	function addEventListeners() {
+		// Video item clicks
+		videoItems.forEach((item, index) => {
+			item.addEventListener("click", () => openVideo(index));
+		});
+
+		// Close lightbox
+		closeBtn.addEventListener("click", closeLightbox);
+
+		// Navigation
+		prevBtn.addEventListener("click", () => navigateVideo(-1));
+		nextBtn.addEventListener("click", () => navigateVideo(1));
+
+		// Keyboard navigation
+		document.addEventListener("keydown", handleKeyPress);
+
+		// Video events
+		lightboxVideo.addEventListener("loadedmetadata", updateVideoInfo);
+	}
+
+	// Open video in full screen lightbox
+	function openVideo(index) {
+		currentVideoIndex = index;
+		const video = videos[index];
+
+		lightboxVideo.src = video.src;
+		lightbox.classList.add("active");
+		document.body.style.overflow = "hidden";
+
+		document.documentElement.classList.add(`${testId}-video-frame`);
+
+		// Add fullscreen class to PageContainer
+		const pageContainer = document.getElementById("PageContainer");
+		if (pageContainer) {
+			pageContainer.classList.add("video-fullscreen");
+		}
+
+		updateSidebarActiveState();
+
+		// Auto-play video
+		setTimeout(() => {
+			lightboxVideo.play().catch((e) => {
+				console.log("Auto-play prevented by browser");
+			});
+		}, 100);
+	}
+
+	// Close lightbox
+	function closeLightbox() {
+		lightbox.classList.remove("active");
+		lightboxVideo.pause();
+		lightboxVideo.src = "";
+		document.body.style.overflow = "auto";
+		document.documentElement.classList.remove(`${testId}-video-frame`);
+
+		const pageContainer = document.getElementById("PageContainer");
+		if (pageContainer) {
+			pageContainer.classList.remove("video-fullscreen");
+		}
+	}
+
+	// Navigate between videos
+	function navigateVideo(direction) {
+		currentVideoIndex += direction;
+
+		if (currentVideoIndex >= videos.length) {
+			currentVideoIndex = 0;
+		} else if (currentVideoIndex < 0) {
+			currentVideoIndex = videos.length - 1;
+		}
+
+		openVideo(currentVideoIndex);
+	}
+
+	// Update sidebar active state
+	function updateSidebarActiveState() {
+		const thumbs = sidebar.querySelectorAll(".sidebar-thumb");
+		thumbs.forEach((thumb, index) => {
+			thumb.classList.toggle("active", index === currentVideoIndex);
+		});
+	}
+
+	// Update video duration info
+	function updateVideoInfo() {
+		const duration = lightboxVideo.duration;
+		const minutes = Math.floor(duration / 60);
+		const seconds = Math.floor(duration % 60);
+		videoDurationInfo.textContent = `${minutes}:${seconds
+			.toString()
+			.padStart(2, "0")}`;
+	}
+
+	// Handle keyboard navigation
+	function handleKeyPress(e) {
+		if (!lightbox.classList.contains("active")) return;
+
+		switch (e.key) {
+			case "Escape":
+				closeLightbox();
+				break;
+			case "ArrowLeft":
+				navigateVideo(-1);
+				break;
+			case "ArrowRight":
+				navigateVideo(1);
+				break;
+			case "ArrowUp":
+				e.preventDefault();
+				navigateVideo(-1);
+				break;
+			case "ArrowDown":
+				e.preventDefault();
+				navigateVideo(1);
+				break;
+			case " ":
+				e.preventDefault();
+				if (lightboxVideo.paused) {
+					lightboxVideo.play();
+				} else {
+					lightboxVideo.pause();
+				}
+				break;
+		}
+	}
+
+	// Smooth scroll for slider
+	const slider = document.getElementById("ugc-slider");
+	let isDown = false;
+	let startX;
+	let scrollLeft;
+
+	slider.addEventListener("mousedown", (e) => {
+		isDown = true;
+		slider.style.cursor = "grabbing";
+		startX = e.pageX - slider.offsetLeft;
+		scrollLeft = slider.scrollLeft;
+	});
+
+	slider.addEventListener("mouseleave", () => {
+		isDown = false;
+		slider.style.cursor = "grab";
+	});
+
+	slider.addEventListener("mouseup", () => {
+		isDown = false;
+		slider.style.cursor = "grab";
+	});
+
+	slider.addEventListener("mousemove", (e) => {
+		if (!isDown) return;
+		e.preventDefault();
+		const x = e.pageX - slider.offsetLeft;
+		const walk = (x - startX) * 2;
+		slider.scrollLeft = scrollLeft - walk;
+	});
+
+	// Initialize the app
+	init();
+}();
+</script>
